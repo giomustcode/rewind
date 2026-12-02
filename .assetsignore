@@ -1,0 +1,13 @@
+.git
+.gitignore
+.dockerignore
+.assetsignore
+.wrangler
+node_modules
+wrangler.jsonc
+Dockerfile
+docker-compose.yml
+README.md
+LICENSE
+docs
+tests

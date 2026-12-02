@@ -91,7 +91,7 @@ Rewind is a static page. There is no Rewind server, database, account or analyti
 - **Your browser talks directly** to your Navidrome and/or ListenBrainz. Nothing is sent anywhere else.
 - **Your Navidrome password** only goes to your Navidrome's login, the same as signing in to its web interface. It is never stored, and the field is cleared right after use. Covers are loaded with the token Navidrome hands back after login, not with the password.
 - **What is remembered:** only the source, Navidrome address, usernames and year, in your browser's `localStorage`, so the form is pre-filled next time.
-- **Strict Content Security Policy:** the page only runs its own scripts and styles. Fonts are bundled, so nothing is loaded from third-party servers. On Cloudflare Pages the same policy is also sent as a header (see `_headers`).
+- **Strict Content Security Policy:** the page only runs its own scripts and styles. Fonts are bundled, so nothing is loaded from third-party servers. On Cloudflare the same policy is also sent as a header (see `_headers`).
 - **Names are treated as text:** track, album and artist names are inserted as text, never as HTML.
 - **Open source:** everything Rewind does is in `js/`, with no build step and no minified bundle, so you can read exactly what runs.
 
@@ -127,20 +127,25 @@ docker compose up -d --build
 
 Open `http://your-server:4535`. `config.js` is mounted into the container, so you can edit it without rebuilding.
 
-### Cloudflare Pages
+### Cloudflare (Workers static assets)
+
+The repository already has a `wrangler.jsonc` that serves the folder as static assets. `.assetsignore` keeps the repo files (README, tests, Docker files) out of the site, and `_headers` adds the security headers.
 
 1. Fork or clone this repository to your GitHub account.
-2. In the Cloudflare dashboard, go to **Workers & Pages → Create → Pages → Connect to Git** and pick the repository.
-3. Use these build settings:
+2. In the Cloudflare dashboard, go to **Workers & Pages → Create** and import the repository from GitHub.
+3. Use these settings:
 
    | Setting | Value |
    | --- | --- |
-   | Framework preset | None |
+   | Project name | `rewind` (or change `name` in `wrangler.jsonc` to match) |
    | Build command | *(leave empty)* |
-   | Build output directory | `/` |
+   | Deploy command | `npx wrangler deploy` |
+   | Non-production branch deploy command | `npx wrangler versions upload` |
 
 4. Deploy. Every push to `main` deploys again.
-5. Optional: under **Custom domains**, add a subdomain of a domain you have on Cloudflare (e.g. `rewind.example.com`). Cloudflare creates the DNS record.
+5. Optional: under **Settings → Domains & Routes**, add a custom domain on a domain you have on Cloudflare (e.g. `rewind.example.com`).
+
+From your own machine, `npx wrangler deploy` does the same.
 
 ### Any other static host
 
@@ -193,7 +198,8 @@ Passwords can never be passed in the URL.
 | `js/demo.js` | Made-up data for the demo |
 | `css/style.css` | All styles |
 | `fonts/` | Unbounded, Inter and VT323, with their licenses |
-| `_headers` | Security headers for Cloudflare Pages |
+| `_headers` | Security headers, applied by Cloudflare |
+| `wrangler.jsonc`, `.assetsignore` | Cloudflare deploy settings and the files left out of the site |
 | `docs/` | Images used in this README |
 | `tests/` | Browser tests |
 
