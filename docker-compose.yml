@@ -1,0 +1,8 @@
+services:
+  rewind:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "4535:80"
+    volumes:
+      - ./config.js:/usr/share/nginx/html/config.js:ro # edit config.js without rebuilding

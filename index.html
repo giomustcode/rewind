@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src https: http:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0910">
+  <meta name="description" content="Rewind: your year in music, straight from your Navidrome server. Runs entirely in your browser.">
+  <title>Rewind · your year in music</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <main id="setup" class="setup">
+    <div class="bg"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+    <div class="grain"></div>
+
+    <div class="panel">
+      <header class="brand">
+        <h1 class="logo">REWIND</h1>
+        <p class="tag">Your year in music, from your own server.</p>
+      </header>
+
+      <form id="form" novalidate>
+        <fieldset class="field">
+          <legend>Where are your plays?</legend>
+          <div class="segmented" role="radiogroup">
+            <label><input type="radio" name="source" value="navidrome" checked><span>Navidrome</span></label>
+            <label><input type="radio" name="source" value="listenbrainz"><span>ListenBrainz</span></label>
+          </div>
+        </fieldset>
+
+        <div class="group" data-for="navidrome">
+        <label class="field">
+          <span>Navidrome address</span>
+          <input name="ndurl" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://music.example.com" required>
+        </label>
+        <div class="row">
+          <label class="field grow"><span>Username</span>
+            <input name="nduser" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+          <label class="field grow"><span>Password</span>
+            <input name="ndpass" type="password" autocomplete="current-password" required></label>
+        </div>
+        </div>
+
+        <div class="group" data-for="listenbrainz">
+          <label class="field"><span>ListenBrainz username</span>
+            <input name="lbmain" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="your ListenBrainz username"></label>
+          <p class="hint">Free and public, so only your username is needed. Navidrome can scrobble to ListenBrainz (Personal → Scrobble to ListenBrainz), and you can import your Last.fm history there (Settings → Import).</p>
+        </div>
+        <div class="row end">
+          <label class="field"><span>Year</span><select name="year"></select></label>
+          <p class="hint grow" data-for="navidrome">Uses Navidrome's own play history (Navidrome 0.64 or newer). Each person sees only their own plays.</p>
+        </div>
+
+        <details class="field nd" id="lb" data-for="navidrome">
+          <summary>Older plays from Last.fm <em>optional: fill in the time before Navidrome kept history</em></summary>
+          <label class="field"><span>ListenBrainz username</span>
+            <input name="lbuser" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="your ListenBrainz username"></label>
+          <small>Last.fm can't be read with just a username, but ListenBrainz can. Create a free account at <a href="https://listenbrainz.org" target="_blank" rel="noopener noreferrer">listenbrainz.org</a> and import your Last.fm history there (Settings → Import, using only your Last.fm username). Rewind uses those plays only for dates before Navidrome's first recorded play, so nothing is counted twice.</small>
+        </details>
+
+        <p class="error" id="error" role="alert" hidden></p>
+        <button class="btn primary big" type="submit">Rewind my year</button>
+        <button class="btn ghost" type="button" id="demo">Try the demo</button>
+      </form>
+
+      <footer class="privacy">
+        <p><b>Private by design.</b> Your browser talks only to your Navidrome (just like its own web app) and/or ListenBrainz, whichever you use. Nothing goes anywhere else, and the password is never stored. <span id="source-note"><a href="#" id="source-link" target="_blank" rel="noopener noreferrer">Read the source</a>.</span></p>
+      </footer>
+    </div>
+  </main>
+
+  <section id="loading" class="loading" hidden aria-live="polite">
+    <div class="bg"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+    <div class="vinyl" aria-hidden="true"><i></i></div>
+    <p class="loading-step" id="loading-step">Warming up…</p>
+    <p class="loading-sub" id="loading-sub"></p>
+  </section>
+
+  <section id="story" class="story" hidden></section>
+</body>
+</html>

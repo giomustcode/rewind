@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Rewind share cards</title><link rel="stylesheet" href="../css/style.css"></head>
+<body><div id="out"></div>
+<script type="module">
+// Renders both share cards from the demo data, for checking the PNG output.
+import { computeStats } from '../js/stats.js';
+import { demoListens } from '../js/demo.js';
+import { prepareCovers } from '../js/covers.js';
+import { renderCard } from '../js/share.js';
+const s = computeStats(demoListens(2026), { year: 2026, username: 'demo' });
+await prepareCovers(s);
+for (const f of ['story', 'square']) {
+  const img = document.createElement('img');
+  img.id = f; img.src = (await renderCard(s, f)).toDataURL('image/png'); img.style.width = '360px';
+  document.getElementById('out').append(img);
+}
+document.title = 'done';
+</script></body></html>
