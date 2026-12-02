@@ -4,7 +4,7 @@ Your year in music as stories, like Spotify Wrapped, made from your own [Navidro
 
 **Use it at [rewind.noiseops.net](https://rewind.noiseops.net)**, or click *Try the demo* there to see it with made-up data.
 
-![Four Rewind slides: the cover, the top artist, the top 5 songs and the listening habits](docs/slides.jpg)
+![Four Rewind slides: the cover, the top artist, the top 5 albums and the top 5 songs](docs/slides.jpg)
 
 ## What you get
 

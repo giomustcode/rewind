@@ -26,6 +26,9 @@ export function norm(s) {
 
 export const fmt = n => Math.round(n).toLocaleString('en-US');
 
+// "1 play", "2 plays"
+export const plural = (n, word) => `${fmt(n)} ${word}${Math.round(n) === 1 ? '' : 's'}`;
+
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December'];
 export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

@@ -1,6 +1,6 @@
 // The story slides. Each builder returns { el, colors } and the player handles
 // progress bars, tapping, keyboard and auto-advance.
-import { h, fmt, MONTHS, DAYS, hourLabel } from './util.js';
+import { h, fmt, plural, MONTHS, DAYS, hourLabel } from './util.js';
 
 const rgb = c => `rgb(${c.join(' ')})`;
 const FALLBACK = { accent: [196, 140, 255], base: [40, 24, 70] };
@@ -53,7 +53,7 @@ function sinceNote(s) {
   if (s.sourceNote) return s.sourceNote;
   if (!s.since || s.since * 1000 - new Date(s.year, 0, 1).getTime() < 14 * 86400000) return null;
   const d = new Date(s.since * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
-  return `Counting from ${d}, when your Navidrome started keeping play history.`;
+  return `Counting from ${d}, the first play on record this year.`;
 }
 
 function minutes(s) {
@@ -64,9 +64,9 @@ function minutes(s) {
     st(2, h('p', { class: 'unit' }, 'minutes')),
     st(3, h('p', { class: 'lede' }, `That's ${days >= 1 ? days.toFixed(1) + ' days' : Math.round(s.totalMinutes / 60) + ' hours'} of music, non-stop.`)),
     st(4, h('div', { class: 'chips' },
-      h('span', { class: 'chip' }, h('b', {}, fmt(s.totalPlays)), ' plays'),
-      h('span', { class: 'chip' }, h('b', {}, fmt(s.uniqueArtists)), ' artists'),
-      h('span', { class: 'chip' }, h('b', {}, fmt(s.uniqueTracks)), ' songs'))),
+      h('span', { class: 'chip' }, h('b', {}, fmt(s.totalPlays)), s.totalPlays === 1 ? ' play' : ' plays'),
+      h('span', { class: 'chip' }, h('b', {}, fmt(s.uniqueArtists)), s.uniqueArtists === 1 ? ' artist' : ' artists'),
+      h('span', { class: 'chip' }, h('b', {}, fmt(s.uniqueTracks)), s.uniqueTracks === 1 ? ' song' : ' songs'))),
     sinceNote(s) ? st(5, h('p', { class: 'fine' }, sinceNote(s))) : null);
 }
 
@@ -74,14 +74,14 @@ function months(s) {
   const max = Math.max(...s.byMonth, 1);
   const bars = s.byMonth.map((v, i) => h('div', {
     class: `bar${i === s.peakMonth ? ' peak' : ''}`, role: 'listitem',
-    'aria-label': `${MONTHS[i]}: ${fmt(v)} plays`, title: `${MONTHS[i]}: ${fmt(v)} plays`,
+    'aria-label': `${MONTHS[i]}: ${plural(v, 'play')}`, title: `${MONTHS[i]}: ${plural(v, 'play')}`,
     style: { '--v': (v / max).toFixed(3), '--i': i },
   }, i === s.peakMonth ? h('span', { class: 'bar-val' }, fmt(v)) : null, h('span', { class: 'bar-lbl' }, MONTHS[i][0])));
   return frame('months', s.topTracks[0]?.colors,
     st(0, h('p', { class: 'eyebrow' }, 'Your year, month by month')),
     st(1, h('h2', { class: 'title' }, MONTHS[s.peakMonth], h('br'), h('span', { class: 'dim' }, 'was your loudest month'))),
     st(2, h('div', { class: 'chart', role: 'list', 'aria-label': 'Plays per month' }, bars)),
-    st(3, h('p', { class: 'lede' }, `${fmt(s.byMonth[s.peakMonth])} plays in ${MONTHS[s.peakMonth]} alone.`)));
+    st(3, h('p', { class: 'lede' }, `${plural(s.byMonth[s.peakMonth], 'play')} in ${MONTHS[s.peakMonth]} alone.`)));
 }
 
 function topArtist(s) {
@@ -92,8 +92,8 @@ function topArtist(s) {
     st(1, h('div', { class: 'hero-art' }, h('div', { class: 'ring' }), img(a.cover, 'round', a.name))),
     st(2, h('h2', { class: 'name' }, a.name)),
     st(3, h('div', { class: 'chips' },
-      h('span', { class: 'chip' }, h('b', {}, fmt(a.plays)), ' plays'),
-      h('span', { class: 'chip' }, h('b', {}, Math.round(a.ms / 3600000)), ' hours'),
+      h('span', { class: 'chip' }, h('b', {}, fmt(a.plays)), a.plays === 1 ? ' play' : ' plays'),
+      h('span', { class: 'chip' }, h('b', {}, Math.round(a.ms / 3600000)), Math.round(a.ms / 3600000) === 1 ? ' hour' : ' hours'),
       h('span', { class: 'chip' }, h('b', {}, Math.round(a.share * 100) + '%'), ' of your year'))));
   el.querySelector('.bg').append(h('div', { class: 'kinetic' },
     marquee(a.name.toUpperCase(), 'big'), marquee(a.name.toUpperCase(), 'big', true), marquee(a.name.toUpperCase(), 'big')));
@@ -112,7 +112,7 @@ function topArtists(s) {
   return frame('list', s.topArtists[1]?.colors || s.topArtists[0]?.colors,
     st(0, h('p', { class: 'eyebrow' }, 'Top 5')),
     st(1, rgbText('h2', 'title', 'Artists')),
-    rankList(s.topArtists, 'artists', a => `${fmt(a.plays)} plays`));
+    rankList(s.topArtists, 'artists', a => `${plural(a.plays, 'play')}`));
 }
 
 function topAlbums(s) {
@@ -122,7 +122,7 @@ function topAlbums(s) {
     st(0, h('p', { class: 'eyebrow' }, 'Top 5 albums')),
     st(1, h('div', { class: 'album-hero' }, img(first.cover, 'cover', first.name),
       h('div', { class: 'album-hero-meta' }, h('span', { class: 'badge' }, '#1'),
-        h('span', { class: 'n' }, first.name), h('span', { class: 's' }, `${first.artist} · ${fmt(first.plays)} plays`)))),
+        h('span', { class: 'n' }, first.name), h('span', { class: 's' }, `${first.artist} · ${plural(first.plays, 'play')}`)))),
     h('ol', { class: 'rank rank-albums', start: '2' }, rest.map((it, i) => st(i + 2, h('li', {},
       h('span', { class: 'num' }, String(i + 2)), img(it.cover, 'thumb', ''),
       h('span', { class: 'meta' }, h('span', { class: 'n' }, it.name), h('span', { class: 's' }, `${it.artist} · ${fmt(it.plays)}`)))))));
@@ -132,16 +132,16 @@ function topTracks(s) {
   return frame('list', s.topTracks[0]?.colors,
     st(0, h('p', { class: 'eyebrow' }, 'Top 5')),
     st(1, rgbText('h2', 'title', 'Songs')),
-    rankList(s.topTracks, 'tracks', t => `${fmt(t.plays)} plays · ${t.artist}`));
+    rankList(s.topTracks, 'tracks', t => `${plural(t.plays, 'play')} · ${t.artist}`));
 }
 
 function habits(s) {
   const peakDay = s.byWeekday.indexOf(Math.max(...s.byWeekday));
   const tiles = [
     ['Peak hour', hourLabel(s.peakHour), `most plays around ${hourLabel(s.peakHour)}`],
-    ['Favourite day', DAYS[peakDay], `${fmt(s.byWeekday[peakDay])} plays on ${DAYS[peakDay]}s`],
-    ['Longest streak', `${s.streak} days`, 'of music in a row'],
-    s.biggestDay && ['Biggest day', fmt(s.biggestDay[1]), `plays on ${new Date(s.biggestDay[0] + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`],
+    ['Favourite day', DAYS[peakDay], `${plural(s.byWeekday[peakDay], 'play')} on ${DAYS[peakDay]}s`],
+    ['Longest streak', plural(s.streak, 'day'), 'of music in a row'],
+    s.biggestDay && ['Biggest day', fmt(s.biggestDay[1]), `${s.biggestDay[1] === 1 ? 'play' : 'plays'} on ${new Date(s.biggestDay[0] + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`],
   ].filter(Boolean);
   return frame('habits', s.topAlbums[1]?.colors || s.topAlbums[0]?.colors,
     st(0, h('p', { class: 'eyebrow' }, 'How you listened')),

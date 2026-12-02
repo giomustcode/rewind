@@ -127,7 +127,7 @@ function personality(s) {
     { score: s.nightShare * 2.2, name: 'The Night Owl', text: `${Math.round(s.nightShare * 100)}% of your listening happened after 10pm.` },
     { score: s.morningShare * 2.6, name: 'The Early Bird', text: `${Math.round(s.morningShare * 100)}% of your plays came before 10am.` },
     { score: Math.min(1, (repeat - 1) / 6), name: 'The Repeater', text: `You played each song ${repeat.toFixed(1)} times on average. When you love it, you love it.` },
-    { score: s.activeDays / 365 * 0.9, name: 'The Daily Ritual', text: `Music on ${s.activeDays} days this year, with a ${s.streak}-day streak.` },
+    { score: s.activeDays / 365 * 0.9, name: 'The Daily Ritual', text: `Music on ${s.activeDays} day${s.activeDays === 1 ? '' : 's'} this year, with a ${s.streak}-day streak.` },
   ];
   return options.sort((a, b) => b.score - a.score)[0];
 }

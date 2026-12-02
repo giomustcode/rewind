@@ -1,6 +1,6 @@
 // Draws the share card on a canvas: Story (1080x1920) or Square (1080x1080).
 import { loadImage } from './covers.js';
-import { fmt } from './util.js';
+import { fmt, plural } from './util.js';
 
 const SIZES = { story: [1080, 1920], square: [1080, 1080] };
 const DISPLAY = 'Unbounded', BODY = 'Inter';
@@ -139,7 +139,7 @@ export async function renderCard(stats, format = 'story') {
     text(g, String(stats.year), W - pad, 175, { weight: 800, size: 72, family: DISPLAY, color: rgba(top?.colors.accent || [255, 255, 255], 1), align: 'right', rgb: true });
     if (stats.username) text(g, '@' + stats.username, pad, 220, { size: 26, color: 'rgba(255,255,255,0.7)' });
     const colW = (W - pad * 2 - 40) / 2;
-    await list(g, 'Top artists', stats.topArtists, pad, 290, colW, { thumb: 76, gap: 22, round: true, sub: a => `${fmt(a.plays)} plays` });
+    await list(g, 'Top artists', stats.topArtists, pad, 290, colW, { thumb: 76, gap: 22, round: true, sub: a => `${plural(a.plays, 'play')}` });
     await list(g, 'Top songs', stats.topTracks, pad + colW + 40, 290, colW, { thumb: 76, gap: 22, sub: t => t.artist });
     const sy = 820;
     text(g, (stats.minutesEstimated ? '~' : '') + fmt(stats.totalMinutes), pad, sy + 70, { weight: 800, size: 64, family: DISPLAY });
