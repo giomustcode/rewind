@@ -124,7 +124,7 @@ export async function renderCard(stats, format = 'story') {
     // stats strip
     const sy = 1490;
     g.fillStyle = 'rgba(255,255,255,0.08)'; roundRect(g, pad, sy, W - pad * 2, 200, 28); g.fill();
-    const cells = [[(stats.minutesEstimated ? '~' : '') + fmt(stats.totalMinutes), 'minutes'], [fmt(stats.totalPlays), 'plays'], [fmt(stats.uniqueArtists), 'artists']];
+    const cells = [[fmt(stats.totalMinutes), 'minutes'], [fmt(stats.totalPlays), 'plays'], [fmt(stats.uniqueArtists), 'artists']];
     const cw = (W - pad * 2) / 3;
     cells.forEach(([v, k], i) => {
       const cx = pad + cw * i + cw / 2;
@@ -142,7 +142,7 @@ export async function renderCard(stats, format = 'story') {
     await list(g, 'Top artists', stats.topArtists, pad, 290, colW, { thumb: 76, gap: 22, round: true, sub: a => `${plural(a.plays, 'play')}` });
     await list(g, 'Top songs', stats.topTracks, pad + colW + 40, 290, colW, { thumb: 76, gap: 22, sub: t => t.artist });
     const sy = 820;
-    text(g, (stats.minutesEstimated ? '~' : '') + fmt(stats.totalMinutes), pad, sy + 70, { weight: 800, size: 64, family: DISPLAY });
+    text(g, fmt(stats.totalMinutes), pad, sy + 70, { weight: 800, size: 64, family: DISPLAY });
     text(g, 'MINUTES LISTENED', pad, sy + 112, { weight: 600, size: 22, color: 'rgba(255,255,255,0.6)' });
     text(g, stats.personality.name, W - pad, sy + 70, { weight: 500, size: 40, family: DISPLAY, align: 'right', maxW: colW });
     text(g, 'LISTENING PERSONALITY', W - pad, sy + 112, { weight: 600, size: 22, color: 'rgba(255,255,255,0.6)', align: 'right' });

@@ -60,7 +60,7 @@ function minutes(s) {
   const days = s.totalMinutes / 1440;
   return frame('minutes', s.topAlbums[0]?.colors,
     st(0, h('p', { class: 'eyebrow' }, 'This year you listened for')),
-    st(1, h('div', { class: 'huge' }, s.minutesEstimated ? '~' : '', counter(s.totalMinutes))),
+    st(1, h('div', { class: 'huge' }, counter(s.totalMinutes))),
     st(2, h('p', { class: 'unit' }, 'minutes')),
     st(3, h('p', { class: 'lede' }, `That's ${days >= 1 ? days.toFixed(1) + ' days' : Math.round(s.totalMinutes / 60) + ' hours'} of music, non-stop.`)),
     st(4, h('div', { class: 'chips' },
